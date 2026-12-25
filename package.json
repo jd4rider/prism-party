@@ -8,7 +8,7 @@
     "dev": "vite",
     "build": "vite build",
     "preview": "vite preview",
-    "test": "node --test src/optics/*.test.js",
+    "test": "node --test src/optics/*.test.js src/phaser/*.test.js",
     "bake": "node scripts/bake-levels.mjs",
     "bake:verbose": "node scripts/bake-levels.mjs --verbose",
     "lint": "oxlint src scripts",

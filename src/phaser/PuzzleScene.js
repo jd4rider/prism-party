@@ -4,6 +4,7 @@ import {
   H,
   W,
   background,
+  effectsEnabled,
   button,
   enterScene,
   hitArea,
@@ -284,13 +285,14 @@ export default class PuzzleScene extends Phaser.Scene {
       data.stats.hints += 1
       play('hint')
       const center = this.cellCenter(socket.x, socket.y)
-      pulseRing(this, center.x, center.y, 0xffd166, { radius: this.layout.cell * 0.42, duration: 900 }).setDepth(34)
+      pulseRing(this, center.x, center.y, 0xffd166, { radius: this.layout.cell * 0.42, duration: 900, depth: 34 })
       this.tweenMarker(center.x, center.y - this.layout.cell * 0.62, '↓')
       const slot = piece ? this.traySlots.get(piece.id) : null
       if (slot) {
-        pulseRing(this, slot.x, slot.y, 0xffd166, { radius: CHIP * 0.55, duration: 900 }).setDepth(34)
+        pulseRing(this, slot.x, slot.y, 0xffd166, { radius: CHIP * 0.55, duration: 900, depth: 34 })
+        if (!effectsEnabled()) this.tweenMarker(slot.x, slot.y - CHIP * 0.68, '↓')
       }
-      this.showHintText(piece ? `Drag the ${piece.type} into the glowing socket` : 'Clear that socket')
+      this.showHintText(piece ? `Drag the ${piece.type} into the marked socket` : 'Clear that socket')
       return
     }
 
@@ -316,18 +318,23 @@ export default class PuzzleScene extends Phaser.Scene {
     this.hints += 1
     data.stats.hints += 1
     play('hint')
-    pulseRing(this, pick.center.x, pick.center.y, 0xffd166, { radius: this.layout.cell * 0.42, duration: 900 }).setDepth(34)
+    pulseRing(this, pick.center.x, pick.center.y, 0xffd166, { radius: this.layout.cell * 0.42, duration: 900, depth: 34 })
     this.tweenMarker(pick.center.x, pick.center.y - this.layout.cell * 0.62, '⟳')
     const states = deviceStates({ type: pick.target.type, rotatable: true })
     const current = this.state.rotations[pick.target.id] ?? 0
     const want = solution.rotations[pick.target.id] ?? 0
     const needs = (want - current + states) % states
-    this.showHintText(needs === 1 ? `Turn the glowing ${pick.label}` : `The ${pick.label} needs ${needs} turns`)
+    this.showHintText(needs === 1 ? `Turn the marked ${pick.label}` : `The ${pick.label} needs ${needs} turns`)
   }
 
   tweenMarker(x, y, glyph) {
     const marker = text(this, x, y, glyph, 26, '#ffd166', { origin: 0.5 })
     marker.setDepth(35)
+    if (!effectsEnabled()) {
+      // Keep the functional hint visible without any drifting or pulsing.
+      this.time.delayedCall(1400, () => marker.destroy())
+      return
+    }
     this.tweens.add({
       targets: marker,
       y: y - 14,
@@ -782,14 +789,16 @@ export default class PuzzleScene extends Phaser.Scene {
     const earned = award(achievementContextFor(this.level, this.result, { stars, hints: this.hints }))
     play('win')
 
-    for (const receiver of this.result.receivers) {
-      const center = this.cellCenter(receiver.x, receiver.y)
-      this.time.delayedCall(120, () => {
-        sparkBurst(this, center.x, center.y, lightToHex(receiver.color), 16, { spread: 70, depth: 33 })
-      })
+    if (effectsEnabled()) {
+      for (const receiver of this.result.receivers) {
+        const center = this.cellCenter(receiver.x, receiver.y)
+        this.time.delayedCall(120, () => {
+          sparkBurst(this, center.x, center.y, lightToHex(receiver.color), 16, { spread: 70, depth: 33 })
+        })
+      }
+      const flash = this.add.rectangle(W / 2, H / 2, W, H, 0xffffff, 0.55).setDepth(88)
+      this.tweens.add({ targets: flash, alpha: 0, duration: 420, ease: 'Cubic.Out', onComplete: () => flash.destroy() })
     }
-    const flash = this.add.rectangle(W / 2, H / 2, W, H, 0xffffff, 0.55).setDepth(88)
-    this.tweens.add({ targets: flash, alpha: 0, duration: 420, ease: 'Cubic.Out', onComplete: () => flash.destroy() })
     this.time.delayedCall(640, () => this.showResult(stars, earned))
   }
 

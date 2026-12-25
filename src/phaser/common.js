@@ -3,6 +3,8 @@
 
 import Phaser from 'phaser'
 import { MENU_THEME } from '../theme.js'
+import { data } from '../save.js'
+import { decorativeEffectsEnabled } from './effects-policy.js'
 
 export const W = 720
 export const H = 1080
@@ -51,6 +53,10 @@ export function lightToHex(color, boost = 1) {
   return (r << 16) | (g << 8) | b
 }
 
+export function effectsEnabled() {
+  return decorativeEffectsEnabled(data.settings, globalThis.matchMedia?.('(prefers-reduced-motion: reduce)')?.matches)
+}
+
 export function background(scene, theme, options = {}) {
   const graphics = scene.add.graphics().setDepth(0)
   graphics.fillGradientStyle(theme.sky[0], theme.sky[0], theme.sky[1], theme.sky[1], 1)
@@ -62,7 +68,7 @@ export function background(scene, theme, options = {}) {
   graphics.fillStyle(theme.ground, 0.35)
   graphics.fillRect(0, H * 0.78, W, H * 0.22)
 
-  if (!options.quiet && !options.reducedMotion) {
+  if (!options.quiet && !options.reducedMotion && effectsEnabled()) {
     for (let index = 0; index < 16; index += 1) {
       const mote = scene.add.circle(
         Phaser.Math.Between(20, W - 20),
@@ -342,6 +348,7 @@ export function letterSpaced(word) {
 
 /** A one-shot ring of light, used for hints and receiver activations. */
 export function pulseRing(scene, x, y, color, options = {}) {
+  if (!effectsEnabled()) return null
   const ring = scene.add.circle(x, y, options.radius ?? 18, color, 0)
   ring.setStrokeStyle(options.width ?? 3, color, 0.9)
   ring.setDepth(options.depth ?? 40)
@@ -357,6 +364,7 @@ export function pulseRing(scene, x, y, color, options = {}) {
 }
 
 export function sparkBurst(scene, x, y, color, count = 10, options = {}) {
+  if (!effectsEnabled()) return
   for (let index = 0; index < count; index += 1) {
     const angle = (Math.PI * 2 * index) / count + Math.random() * 0.5
     const distance = Phaser.Math.Between(18, options.spread ?? 46)
