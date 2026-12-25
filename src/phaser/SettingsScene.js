@@ -8,7 +8,7 @@ const ROWS = [
   { key: 'sound', label: 'Sound effects', hint: 'Turns, connects and crystal chimes' },
   { key: 'music', label: 'Music', hint: 'A quiet ambient pad' },
   { key: 'reducedMotion', label: 'Reduced motion', hint: 'Calmer tweens, no drifting motes' },
-  { key: 'effects', label: 'Sparkles', hint: 'Crystal bursts and light rings' },
+  { key: 'effects', label: 'Sparkles', hint: 'Motes, crystal bursts and light rings' },
   { key: 'highContrast', label: 'High contrast', hint: 'Stronger outlines and brighter beams' },
 ]
 
